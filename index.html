@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Meeting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: #0a0a0a;
+            border: 2px solid #333;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: #000;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 2px solid #333;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ff4444;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: normal;
+        }
+
+        .step-indicator {
+            font-size: 0.9em;
+            color: #666;
+            letter-spacing: 3px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .story-text {
+            font-size: 1.15em;
+            line-height: 1.9;
+            color: #e0e0e0;
+            margin-bottom: 35px;
+            animation: slideIn 0.5s ease-out;
+            text-align: left;
+        }
+
+        .story-text p {
+            margin-bottom: 15px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border: 2px solid #444;
+            padding: 20px 30px;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .choice-btn:hover {
+            background: #2a2a2a;
+            border-color: #ff4444;
+            transform: translateX(10px);
+            color: #ff4444;
+        }
+
+        .choice-btn:active {
+            transform: translateX(5px);
+        }
+
+        .choice-btn:before {
+            content: '>';
+            position: absolute;
+            left: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .choice-btn:hover:before {
+            opacity: 1;
+        }
+
+        .ending {
+            text-align: left;
+        }
+
+        .ending-title {
+            font-size: 2em;
+            color: #ff4444;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+        }
+
+        .restart-btn {
+            background: #000;
+            color: #ff4444;
+            border: 2px solid #ff4444;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .restart-btn:hover {
+            background: #ff4444;
+            color: #000;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+           
+            .story-text {
+                font-size: 1em;
+            }
+           
+            .choice-btn {
+                font-size: 0.95em;
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 id="title">The Meeting</h1>
+            <div class="step-indicator" id="stepIndicator">STEP 1 OF 3</div>
+        </div>
+        <div class="content" id="content">
+            <div class="story-text" id="storyText"></div>
+            <div class="choices" id="choices"></div>
+        </div>
+    </div>
+
+    <script>
+        const gameData = {
+            start: {
+                step: 1,
+                text: `This is your first meeting.<br><br>Your first meeting and your lawyer says it'll look good. Look good to who, you don't ask. The judge. The probation officer. Your mother who stopped returning your calls.<br><br>You're standing outside a church basement on a Tuesday night. Tuesday night, which used to mean half-price wings and dollar drafts, now means folding chairs and burnt coffee and a circle of strangers who know exactly what you are.<br><br>Inside, fluorescent lights flicker like dying insects. Your sponsor is in there. Waiting. You can hear the coffee maker. That gurgling sound. Like drowning in reverse.<br><br>It's 7:58 PM.<br><br>You have your phone in your hand because that's what you do now. Check your phone. Check your phone. Check your phone. Two minutes until you have to go inside and admit that everything you are is broken.`,
+                choices: [
+                    { text: "Walk in like you own the place. Fake it till you make it, they say.", next: "confident" },
+                    { text: "Wait. Sneak in late. Be invisible.", next: "sneaky" },
+                    { text: "One more cigarette. Just one more.", next: "cigarette" }
+                ]
+            },
+            confident: {
+                step: 2,
+                text: `You walk in.<br><br>You walk in and you're smiling. Smiling because that's what works at job interviews and first dates and when the cop asks if you know why he pulled you over.<br><br>"Hi everyone!" you say. Too loud. Everything's too loud. "I'm here! Ready to not drink!"<br><br>Twelve pairs of eyes.<br><br>Twelve pairs of eyes and they've seen this before. They've BEEN this before. The guy in the back with the coffee cup, frozen halfway to his mouth. The woman with the name tag that says SANDRA - 4 YEARS. Your sponsor, putting his face in his hands like he's praying, but he's not praying.<br><br>Dale stands up. Dale with the gray beard and the name tag that says 18 YEARS SOBER in marker that's starting to fade. He's been doing this longer than you've been drinking.<br><br>"Take a seat," Dale says.<br><br>Take a seat. Take a seat. Take a seat.<br><br>But you're still standing.`,
+                choices: [
+                    { text: "Tell them your story. All of it. Every degrading detail.", next: "ending_overshare" },
+                    { text: "Sit down. Shut up. Listen.", next: "ending_humble" }
+                ]
+            },
+            sneaky: {
+                step: 2,
+                text: `You wait.<br><br>You wait because that's what you do. Wait for the other shoe to drop. Wait for last call. Wait for someone to notice you're shaking.<br><br>8:03 PM and they're doing the serenity prayer. God grant me the serenity, they're saying, and you open the door.<br><br>The hinges scream.<br><br>The hinges scream like every door you've slammed, every bottle you've thrown, every morning you've woken up not remembering how you got there. The loudest hinges in human history and everyone turns and you do this little wave, this half-wave like you're in a hostage video.<br><br>You shuffle to an empty chair.<br><br>You kick someone's cane.<br><br>The cane clatters. Metal on linoleum. Everyone's still looking and the man you kicked, he's maybe seventy, maybe dead inside, he whispers: "Smooth."<br><br>Smooth. Smooth. Smooth.<br><br>And despite everything, you almost laugh.`,
+                choices: [
+                    { text: "Apologize. Make it right. Buy him coffee after.", next: "ending_friendly" },
+                    { text: "Become one with the floor. Disappear into the linoleum.", next: "ending_wallflower" }
+                ]
+            },
+            cigarette: {
+                step: 2,
+                text: `One more cigarette.<br><br>One more cigarette, which is what you said about the last one. And the one before that. You're not addicted to cigarettes, you tell yourself. You're addicted to last things. Last call. Last drink. Last chance.<br><br>You light number three.<br><br>The door opens behind you. Woman, sixty maybe, leather jacket that's seen better decades. She's got a cigarette too. She lights it off yours and you don't say anything because what do you say?<br><br>"First meeting?" she asks.<br><br>You nod.<br><br>"I brought a flask to mine," she says. She's not looking at you. She's looking at the parking lot, the streetlight with half the bulbs burnt out. "To calm my nerves. That's what I told myself. To calm my nerves."<br><br>She laughs. She laughs and it sounds like everything you've ever broken.<br><br>"Made it through step one real quick though. Step one: We admitted we were powerless. Showed up drunk to my first AA meeting. Pretty fucking powerless, yeah?"<br><br>You smoke. She smokes.<br><br>The cigarette burns down.`,
+                choices: [
+                    { text: "Ask her to sit with you. You need a guide through this.", next: "ending_mentor" },
+                    { text: "Tell her the truth: You're not ready. You're not sure you'll ever be ready.", next: "ending_honest" }
+                ]
+            },
+            ending_overshare: {
+                step: 3,
+                ending: true,
+                title: "The Oversharer",
+                text: `You tell them everything.<br><br>The DUI. The intervention. The time you tried to make gin in your bathtub because the liquor store was closed. The time your sister found you in the garage with the car running. The time. The time. The time.<br><br>Forty-five minutes.<br><br>Forty-five minutes and three people are crying. You can't tell if it's because they're sad or because they're trying not to laugh. Dale looks like he's aged a decade. But you keep talking because that's what you do. Fill the silence. Fill the emptiness. Fill it with anything but the truth of how small you are.<br><br>When you're done, the room is quiet.<br><br>Then Sandra stands up. She's crying for real now. She gives you her number. Then Marcus. Then Dale. Then six more people you don't know and will never remember their names.<br><br>"Call me," they say. "When you need to talk."<br><br>You fold up the numbers. Paper thin. Lifelines in Bic pen.<br><br>You were a disaster.<br><br>But you were THEIR disaster.<br><br>Welcome to the program.`
+            },
+            ending_humble: {
+                step: 3,
+                ending: true,
+                title: "The Beginning",
+                text: `You sit down.<br><br>You sit down and you shut up.<br><br>You listen.<br><br>The woman next to you talks about losing custody of her kids. The man across talks about living in his car. Three months in a Toyota Corolla, he says. Three months. The woman in the back talks about her daughter who won't speak to her. Won't speak to her. Won't speak to her.<br><br>Their stories make yours sound like a vacation.<br><br>When it's your turn, you say: "I'm here because I need help."<br><br>That's it.<br><br>No performance. No jokes. No filling the silence with the sound of your own voice because silence is where the truth lives.<br><br>"I'm here because I need help."<br><br>After the meeting, Dale gives you a packet. Photocopied papers, stapled crooked. The Twelve Steps. The serenity prayer. A list of phone numbers.<br><br>"Same time next week?" Dale asks.<br><br>You nod.<br><br>You nod and for the first time in years, you mean something you've said.<br><br>This is your first meeting.<br><br>This is your first meeting and it won't be your last.`
+            },
+            ending_friendly: {
+                step: 3,
+                ending: true,
+                title: "The Connection",
+                text: `His name is Frank.<br><br>His name is Frank and after the meeting you buy him coffee. Church basement coffee that tastes like burned regret. You buy it for him because you kicked his cane and because you need someone to talk to who isn't your lawyer.<br><br>"Seven years," Frank says. "Seven years sober and I still come to these."<br><br>Why, you ask.<br><br>"Because I remember," Frank says. "I remember my first meeting. I threw up in the parking lot before I came inside. Threw up and went in anyway."<br><br>You laugh. You laugh because it's either that or cry.<br><br>Frank gives you his number. Real number, not one he's making up. He texts you the next day: How you doing?<br><br>And the day after that: Still alive?<br><br>And the day after that: Check in.<br><br>Check in. Check in. Check in.<br><br>Three months later you're still going to meetings. Frank's always there. He still gives you shit about those door hinges. You give him shit about his cane.<br><br>This is what it means to not die alone.<br><br>This is what it means to have someone who knows what you are and shows up anyway.`
+            },
+            ending_wallflower: {
+                step: 3,
+                ending: true,
+                title: "The Invisible Man",
+                text: `You become invisible.<br><br>You master it. The art of taking up no space. You show up. You sit in the back. You listen. You never share.<br><br>Week after week after week.<br><br>You learn their names. Sandra. Marcus. Dale. Frank with the cane. The kid who's nineteen and already broken. The woman who's sixty-five and just starting.<br><br>You absorb their stories.<br><br>You absorb their stories like a sponge soaking up everything they spill. Their pain. Their hope. Their day counts. Three days. Thirty days. Three thousand days.<br><br>Six months pass.<br><br>Six months and you haven't said a word. Dale knows your face but not your voice. You're the meeting cryptid. Always there. Never heard.<br><br>Then one Tuesday, everyone's struggling. Everyone. Marcus relapsed. Sandra's daughter still won't talk to her. Frank's doctor found something in his bloodwork. The kid is high right now, you can tell.<br><br>You stand up.<br><br>"I've been coming here for six months," you say.<br><br>Your voice sounds strange. Foreign. Like someone else is speaking.<br><br>"You all saved my life and didn't even know it."<br><br>The room erupts.<br><br>They're clapping. They're crying. They're hugging you and you don't remember the last time someone touched you without cringing.<br><br>You're still invisible.<br><br>But now you're invisible and sober.<br><br>And somehow that's enough.`
+            },
+            ending_mentor: {
+                step: 3,
+                ending: true,
+                title: "The Protégé",
+                text: `Her name is Rita.<br><br>Her name is Rita and she sits with you through that first meeting. Sits with you and whispers explanations. Step one, she says. Step two. Step three. The steps pile up like promises you've broken.<br><br>She tells you her story after. Thirty years sober. Lost everything twice. Rebuilt it twice. Husband. Job. Teeth. She says teeth and you laugh because what else can you do?<br><br>She gives you her number.<br><br>"Call me when you want to drink," Rita says. "I'll bore you with stories until the craving passes."<br><br>You call her on day three.<br><br>Day five.<br><br>Day seven.<br><br>Twenty-three times in the first month. Twenty-three times and she answers every single one. 2 AM. 4 AM. During her grandson's birthday party. She answers.<br><br>She tells you about the time she drank mouthwash. The time she stole from her mother's purse. The time she woke up in a different state.<br><br>She's boring you back to life.<br><br>One year later, you're sitting outside a church basement on a Tuesday night. Smoking. A kid walks up. Twenty-two maybe. Shaking. He asks if this is the AA meeting.<br><br>You nod.<br><br>You nod and you tell him about the time you kicked a guy's cane.<br><br>You give him your number.<br><br>"Call me," you say.<br><br>This is how we survive.<br><br>We pass it on.`
+            },
+            ending_honest: {
+                step: 3,
+                ending: true,
+                title: "The Truth",
+                text: `"I'm not ready," you tell Rita.<br><br>You tell Rita and it's the first true thing you've said in months. Maybe years.<br><br>She nods.<br><br>She nods and doesn't say anything for a long time. You both smoke. The cigarette burns down. The parking lot stays empty.<br><br>"Nobody's ready," Rita finally says. "I came to my first meeting drunk. Took me five tries to stick."<br><br>Five tries.<br><br>Five tries and you're not even on your first one yet.<br><br>"But you showed up," Rita says. "That's the hardest part."<br><br>You go inside.<br><br>You go inside together and the hinges scream and everyone looks and you sit down and you don't share. Not that meeting. Not the next one. Not for three months.<br><br>But you keep showing up.<br><br>You keep showing up on Tuesday nights and the coffee's still burnt and the chairs are still metal and Dale's name tag still says 18 YEARS in fading marker.<br><br>Three months and you're still not ready.<br><br>Three months and you're still coming.<br><br>Rita says that's what counts.<br><br>You believe her because you have to believe someone.<br><br>You believe her because the alternative is dying alone in a church parking lot, checking your phone, waiting for last call that never comes.<br><br>This is your first meeting.<br><br>This is your first meeting and you're still not ready.<br><br>But you're here.<br><br>But you're here.<br><br>But you're here.`
+            }
+        };
+
+        let currentScene = 'start';
+
+        function renderScene(sceneKey) {
+            const scene = gameData[sceneKey];
+            const storyText = document.getElementById('storyText');
+            const choices = document.getElementById('choices');
+            const stepIndicator = document.getElementById('stepIndicator');
+           
+            stepIndicator.textContent = `STEP ${scene.step} OF 3`;
+           
+            storyText.style.animation = 'none';
+            setTimeout(() => {
+                storyText.innerHTML = scene.text;
+                storyText.style.animation = 'slideIn 0.5s ease-out';
+            }, 10);
+           
+            choices.innerHTML = '';
+           
+            if (scene.ending) {
+                choices.innerHTML = `
+                    <div class="ending">
+                        <div class="ending-title">${scene.title}</div>
+                        <button class="restart-btn" onclick="restartGame()">Again</button>
+                    </div>
+                `;
+            } else {
+                scene.choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = choice.text;
+                    button.style.animationDelay = `${index * 0.1}s`;
+                    button.onclick = () => makeChoice(choice.next);
+                    choices.appendChild(button);
+                });
+            }
+        }
+
+        function makeChoice(nextScene) {
+            currentScene = nextScene;
+            renderScene(nextScene);
+        }
+
+        function restartGame() {
+            currentScene = 'start';
+            renderScene('start');
+        }
+
+        renderScene('start');
+    </script>
+</body>
+</html>
